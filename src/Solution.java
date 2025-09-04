@@ -1,37 +1,34 @@
+
 class Solution {
     public int myAtoi(String s) {
         int num = 0;
         boolean positive = true;
         boolean signEncountered = false;
         boolean zeroEncountered = false;
-        int overflowCheck = 1;
-        StringBuilder sb = new StringBuilder(s.length());
+
         for (int i = 0; i < s.length(); i++) {
             char currentChar = s.charAt(i);
             // check for non-digit:
             // non-digit char, and we already processed some chars -> don't check whether it's a sign or not
-            if (!Character.isDigit(currentChar) && !sb.isEmpty()){
+            if (!Character.isDigit(currentChar) && num != 0) {
                 break;
-            }
-
-            else if (!Character.isDigit(currentChar) && sb.isEmpty()){
+            } else if (!Character.isDigit(currentChar) && num == 0) {
                 if (zeroEncountered)
                     break;
                 // Check for whitespaces
-                if (Character.isWhitespace(currentChar)){
+                if (Character.isWhitespace(currentChar)) {
                     if (signEncountered)
                         break;
                     continue;
                 }
                 // Check Sign
-                if (currentChar == '-'){
+                if (currentChar == '-') {
                     if (signEncountered)
                         break;
                     positive = false;
                     signEncountered = true;
                     continue;
-                }
-                else if (currentChar == '+'){
+                } else if (currentChar == '+') {
                     if (signEncountered)
                         break;
                     signEncountered = true;
@@ -41,46 +38,29 @@ class Solution {
             }
 
             // skip leading zeros
-            if (currentChar == '0' && sb.isEmpty()){
+            if (currentChar == '0' && num == 0) {
                 zeroEncountered = true;
                 continue;
             }
             // Here the char is definitely a digit
-            sb.append(currentChar);
-        }
-        if (sb.isEmpty())
-            return num;
-        overflowCheck = outOf(sb.toString(), positive);
-        if (overflowCheck > 0) return Integer.MAX_VALUE;
-        else if (overflowCheck < 0) return Integer.MIN_VALUE;
-        else {
-            // parse sb content to int
-            num = Integer.parseInt(sb.toString());
-            if (!positive)
-                num = - num;
-        }
+            int digit = Character.getNumericValue(currentChar);
 
+            if (positive) {
+                if (num > Integer.MAX_VALUE / 10 ||
+                        (num == Integer.MAX_VALUE / 10 && digit > 7)) {
+                    return Integer.MAX_VALUE;
+                }
+                num = num * 10 + digit;
+            } else {
+                if (num < Integer.MIN_VALUE / 10 ||
+                        (num == Integer.MIN_VALUE / 10 && digit > 8)) {
+                    return Integer.MIN_VALUE;
+                }
+                num = num * 10 - digit;  // accumulate as negative
+            }
+
+        }
         return num;
-    }
-
-    private int outOf(String num, boolean positive) {
-        String MAX_STR = String.valueOf(Integer.MAX_VALUE);
-        String MIN_STR = String.valueOf(Integer.MIN_VALUE).substring(1);
-
-        if (positive) {
-            if (num.length() > MAX_STR.length()) {
-                return 1; // overflow
-            } else if (num.length() == MAX_STR.length() && num.compareTo(MAX_STR) > 0) {
-                return 1; // overflow
-            }
-        } else {
-            if (num.length() > MIN_STR.length()) {
-                return -1; // underflow
-            } else if (num.length() == MIN_STR.length() && num.compareTo(MIN_STR) >= 0) {
-                return -1; // underflow
-            }
-        }
-        return 0; // safe
     }
 
 }
